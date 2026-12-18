@@ -1,0 +1,87 @@
+timeout_s = 120
+
+[[checks]]
+id = "hw-os"
+stage = "hardware"
+description = "The host runs Ubuntu 22.04 or 24.04"
+kind = "command"
+run = ". /etc/os-release && [ \"$ID\" = ubuntu ] && { [ \"$VERSION_ID\" = 22.04 ] || [ \"$VERSION_ID\" = 24.04 ]; }"
+expect = { exit = 0 }
+
+[[checks]]
+id = "hw-cpu-arch"
+stage = "hardware"
+description = "The host has an x86_64 CPU"
+kind = "cpu_arch"
+expect = { eq = "x86_64" }
+
+[[checks]]
+id = "hw-disk"
+stage = "hardware"
+description = "The largest disk holds at least 40 GB"
+kind = "disk_gb"
+expect = { gte = 40 }
+
+[[checks]]
+id = "conda"
+stage = "env_setup"
+description = "conda is on the PATH"
+kind = "command"
+run = "command -v conda"
+expect = { exit = 0 }
+
+[[checks]]
+id = "marconi-commit"
+stage = "artifact_build"
+description = "Marconi is checked out at commit 08016617"
+kind = "git_head"
+path = "{repo}"
+expect = { eq = "08016617b1524e6bf6ac29b680641cc945bda7f0" }
+
+[[checks]]
+id = "marconi-python"
+stage = "env_setup"
+description = "The marconi conda env runs Python 3.11.9"
+kind = "command"
+run = "conda run -n marconi python -c 'import platform; assert platform.python_version() == \"3.11.9\"'"
+expect = { exit = 0 }
+
+[[checks]]
+id = "marconi-packages"
+stage = "env_setup"
+description = "torch 2.4.0, ray 2.30.0 and transformers 4.44.2 import in the marconi env"
+kind = "command"
+run = "conda run -n marconi python -c 'import torch, ray, transformers; assert (torch.__version__.split(\"+\")[0], ray.__version__, transformers.__version__) == (\"2.4.0\", \"2.30.0\", \"4.44.2\")'"
+expect = { exit = 0 }
+
+[[checks]]
+id = "marconi-traces"
+stage = "artifact_build"
+description = "traces holds 30 traces, 18 from SWEBench, 6 from LMSys and 6 from ShareGPT"
+kind = "command"
+run = "cd {repo}/traces && [ $(ls *.jsonl | wc -l) -eq 30 ] && [ $(ls swebench*.jsonl | wc -l) -eq 18 ] && [ $(ls lmsys*.jsonl | wc -l) -eq 6 ] && [ $(ls sharegpt*.jsonl | wc -l) -eq 6 ]"
+expect = { exit = 0 }
+
+[[checks]]
+id = "marconi-logs"
+stage = "artifact_build"
+description = "The logs folder exists"
+kind = "path"
+path = "{repo}/logs"
+expect = { kind = "dir" }
+
+[[checks]]
+id = "marconi-results"
+stage = "artifact_build"
+description = "The results folder exists"
+kind = "path"
+path = "{repo}/results"
+expect = { kind = "dir" }
+
+[[checks]]
+id = "marconi-figures"
+stage = "artifact_build"
+description = "The figures/eval folder exists"
+kind = "path"
+path = "{repo}/figures/eval"
+expect = { kind = "dir" }

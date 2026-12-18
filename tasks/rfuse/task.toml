@@ -1,0 +1,4 @@
+name = "rfuse"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/070ff79b-bbe2-469a-8eda-0a0792d56ef5"
+description = "A FUSE framework with a ring channel per CPU core (FAST '24)"
+time_cap_s = 14400

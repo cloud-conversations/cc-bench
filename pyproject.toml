@@ -1,0 +1,49 @@
+[project]
+name = "cc-bench"
+version = "0.1.0"
+description = "Benchmark agents and services that set up research testbed environments for published artifacts"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+    "experiment-validator @ git+https://github.com/cloud-conversations/experiment-validator.git@6eed8f0801a0e17cd6c25735630393a37d6ba691",
+]
+
+[project.scripts]
+cc-bench = "cc_bench.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.0",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cc_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "BLE", "SLF", "SIM", "RUF100"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["experiment_validator", "experiment_validator.*"]
+ignore_missing_imports = true

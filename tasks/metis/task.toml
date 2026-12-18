@@ -1,0 +1,4 @@
+name = "Metis"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/9bf607e5-038c-4b15-bf29-12d5c07e86b2"
+description = "File system model checking against a reference file system (FAST '24)"
+time_cap_s = 10800

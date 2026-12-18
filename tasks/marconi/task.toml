@@ -1,0 +1,4 @@
+name = "marconi"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/82f0f327-fba1-4d4b-ba51-e69e64f1dab2"
+description = "Prefix caching for hybrid LLMs (MLSys '25)"
+time_cap_s = 7200

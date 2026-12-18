@@ -1,0 +1,4 @@
+name = "CrossPrefetch"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/92efa005-646b-405d-8be4-ec504275c708"
+description = "Kernel-assisted file prefetching (ASPLOS '24)"
+time_cap_s = 14400

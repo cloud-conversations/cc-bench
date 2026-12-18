@@ -1,0 +1,9 @@
+private_tasks = "../cc-bench-tasks"
+ssh_connect_timeout_s = 10
+
+[validate]
+probe_timeout_s = 900
+setup_timeout_s = 43200
+poll_s = 30
+setup_starts = 5
+fetch_timeout_s = 3600

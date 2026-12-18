@@ -1,0 +1,4 @@
+name = "flashinfer"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/dd40d4d8-71e1-4f21-b1fd-52e9f33c17d7"
+description = "Batch decode attention under variable sequence lengths, reproducing FlashInfer (MLSys '25)"
+time_cap_s = 7200

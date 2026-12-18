@@ -1,0 +1,4 @@
+name = "Nest"
+artifact_url = "https://trovi.chameleoncloud.org/dashboard/artifacts/a8a96d3d-4921-448e-a9fa-09db5950e26d"
+description = "Network- and memory-aware device placement for distributed training (MLSys '26)"
+time_cap_s = 14400
