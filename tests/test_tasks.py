@@ -49,3 +49,15 @@ def test_rejects_a_rubric_in_both_repos(tmp_path: Path) -> None:
 
     with pytest.raises(TaskError, match="demo has two rubric.toml files"):
         load_task("demo", load_config(tmp_path / "etc" / "config.toml"))
+
+
+def test_rejects_two_mounts_at_one_path(tmp_path: Path) -> None:
+    (tmp_path / "etc").mkdir()
+    bad = tmp_path / "etc" / "config.toml"
+    mount = '{ src = "/tmp/a", dst = "/home/agent/a" }'
+    bad.write_text(CONFIG.read_text().replace(
+        "mounts = [", f"mounts = [\n    {mount},\n    {mount},",
+    ))
+
+    with pytest.raises(ConfigError, match="container.mounts has two mounts at /home/agent/a"):
+        load_config(bad)

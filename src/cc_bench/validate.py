@@ -8,7 +8,7 @@ from collections.abc import Callable
 
 from experiment_validator import Result
 
-from cc_bench.config import ValidateSettings
+from cc_bench.config import Config, ValidateSettings
 from cc_bench.host import SSH_FAILED, Host, phase, probe
 from cc_bench.tasks import Task, load_rubric
 
@@ -35,7 +35,7 @@ _STATUS = (
 def validate(
     task: Task,
     host: Host,
-    settings: ValidateSettings,
+    config: Config,
     say: Callable[[str], None] = print,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
@@ -48,7 +48,7 @@ def validate(
     rubric = load_rubric(task, repo)
 
     say("Before setup.sh:")
-    before = probe(host, rubric, settings.probe_timeout_s)
+    before = probe(host, rubric, config.probe_timeout_s)
     _show(before, say)
     problems = [
         f"phase 1 check {r.check.id} fails on this node: lease hardware that passes it"
@@ -60,12 +60,12 @@ def validate(
     if problems:
         return problems
 
-    problem = _run_setup(task, host, repo, settings, say, sleep, clock)
+    problem = _run_setup(task, host, repo, config, say, sleep, clock)
     if problem:
         return [problem]
 
     say("After setup.sh:")
-    after = probe(host, rubric, settings.probe_timeout_s)
+    after = probe(host, rubric, config.probe_timeout_s)
     _show(after, say)
     return [
         f"phase {phase(r.check)} check {r.check.id} fails after setup.sh"
@@ -77,7 +77,7 @@ def _run_setup(
     task: Task,
     host: Host,
     repo: str,
-    settings: ValidateSettings,
+    config: Config,
     say: Callable[[str], None],
     sleep: Callable[[float], None],
     clock: Callable[[], float],
@@ -88,6 +88,7 @@ def _run_setup(
     )
     if copied.code != 0:
         return f"cannot copy setup.sh to the host: {copied.stderr.strip()}"
+    settings = config.validate
     deadline = clock() + settings.setup_timeout_s
     starts = 0
     start = True
@@ -104,7 +105,7 @@ def _run_setup(
             say(f"Starting setup.sh (start {starts}).")
             host.run(_start_command(repo))
             start = False
-        sleep(settings.poll_s)
+        sleep(config.poll_s)
         if clock() > deadline:
             return (
                 f"setup.sh ran longer than {settings.setup_timeout_s} s: "

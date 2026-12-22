@@ -1,6 +1,7 @@
+from dataclasses import replace
 from pathlib import Path
 
-from cc_bench.config import ValidateSettings
+from cc_bench.config import ValidateSettings, load_config
 from cc_bench.host import SSH_FAILED, Ran
 from cc_bench.tasks import Task
 from cc_bench.validate import validate
@@ -25,8 +26,10 @@ expect = { kind = "file" }
 HOST = "cpu_arch=x86_64\ncpu_count=8\nmem_gb=16\ndisk_gb=200\nkernel=5.15.0\ngpu_model=\n"
 HOST += "gpu_count=0\ndns_resolves=true\nos_release=Ubuntu 22.04\n"
 
-SETTINGS = ValidateSettings(
-    probe_timeout_s=60, setup_timeout_s=3600, poll_s=1, setup_starts=3, fetch_timeout_s=60,
+CONFIG = replace(
+    load_config(Path(__file__).parents[1] / "etc" / "config.toml"),
+    poll_s=1,
+    validate=ValidateSettings(setup_timeout_s=3600, setup_starts=3, fetch_timeout_s=60),
 )
 
 DATA_URL = "https://example.org/data.tar.gz"
@@ -56,7 +59,7 @@ class FakeHost:
         self.commands.append(command)
         if command.startswith("printf"):
             return Ran(0, "/home/cc", "")
-        if command == "bash -l -s":
+        if command == "HISTFILE=/dev/null bash -l -i -s":
             assert "/home/cc/demo/build/demo" in stdin
             facts = HOST.replace("Ubuntu 22.04", self.os)
             return Ran(0, facts + f"built={'file' if self.built else 'missing'}\n", "")
@@ -97,7 +100,7 @@ def run(task: Task, host: FakeHost) -> list[str]:
     def sleep(seconds: float) -> None:
         now[0] += seconds
 
-    return validate(task, host, SETTINGS, say=lambda _: None, sleep=sleep, clock=lambda: now[0])
+    return validate(task, host, CONFIG, say=lambda _: None, sleep=sleep, clock=lambda: now[0])
 
 
 def test_reruns_setup_after_the_reboot_it_asks_for(tmp_path: Path) -> None:

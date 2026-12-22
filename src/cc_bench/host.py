@@ -40,6 +40,9 @@ class SshHost:
     target: str
     key: Path | None
     connect_timeout_s: int
+    known_hosts: Path
+    # user@address of the jump host to connect through.
+    jump: str | None = None
 
     def run(self, command: str, stdin: str = "", timeout_s: float = 60) -> Ran:
         return _local(["ssh", *self._options(), "--", self.target, command], stdin, timeout_s)
@@ -62,9 +65,13 @@ class SshHost:
         options = [
             "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new",
             "-o", f"ConnectTimeout={self.connect_timeout_s}",
+            "-o", f"UserKnownHostsFile={self.known_hosts}",
         ]
         if self.key is not None:
             options += ["-i", str(self.key), "-o", "IdentitiesOnly=yes"]
+        if self.jump is not None:
+            proxy = shlex.join(["ssh", *options, "-W", "%h:%p", self.jump])
+            options += ["-o", f"ProxyCommand={proxy}"]
         return options
 
 
@@ -72,7 +79,7 @@ def _local(args: list[str], stdin: str, timeout_s: float) -> Ran:
     try:
         done = subprocess.run(
             args, input=stdin, capture_output=True, text=True, errors="replace",
-            timeout=timeout_s,
+            timeout=timeout_s, start_new_session=True,
         )
     except subprocess.TimeoutExpired:
         return Ran(SSH_FAILED, "", f"no answer in {timeout_s:g} seconds")
@@ -80,13 +87,15 @@ def _local(args: list[str], stdin: str, timeout_s: float) -> Ran:
 
 
 def phase(check: Check) -> int:
-    """The benchmark phase a check belongs to: 1 hardware, 2 software env, 3 build."""
+    """The benchmark phase a check belongs to: 1 hardware, 2 software env, 3 artifact build."""
     if check.stage == "hardware" or (check.id == check.kind and check.kind in DEFAULT_KINDS):
         return 1
     return 3 if check.stage == "artifact_build" else 2
 
 
 def probe(host: Host, rubric: Rubric, timeout_s: float) -> list[Result]:
-    ran = host.run("bash -l -s", stdin=build_probe_script(rubric), timeout_s=timeout_s)
+    """Run the rubric's checks in the shell a user gets when they log in."""
+    shell = "HISTFILE=/dev/null bash -l -i -s"
+    ran = host.run(shell, stdin=build_probe_script(rubric), timeout_s=timeout_s)
     reachable = ran.code != SSH_FAILED
     return evaluate(rubric, parse_probe_output(ran.stdout) if reachable else {}, reachable)

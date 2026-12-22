@@ -1,9 +1,40 @@
 private_tasks = "../cc-bench-tasks"
+results_dir = "results"
+testbed = "Chameleon Cloud"
 ssh_connect_timeout_s = 10
+probe_timeout_s = 900
+poll_s = 30
 
 [validate]
-probe_timeout_s = 900
 setup_timeout_s = 43200
-poll_s = 30
 setup_starts = 5
 fetch_timeout_s = 3600
+
+[run]
+runs = 1
+parallel = 3
+teardown_cap_s = 1800
+teardown_wait_s = 1800
+progress_s = 120
+
+[container]
+image = "cc-bench-agent"
+env = ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"]
+mounts = [
+    { src = "~/.config/openstack/clouds.yaml", dst = "/home/agent/.config/openstack/clouds.yaml" },
+]
+
+[systems.claude-code]
+adapter = "container"
+claude_config = "plain"
+model = "claude-opus-5-5"
+
+[systems.claude-code-skills]
+adapter = "container"
+claude_config = "testbed-skills"
+model = "claude-opus-5-5"
+
+[systems.cloud-conversations]
+adapter = "cloud-conversations"
+url = "http://localhost:8080/api"
+max_exchanges = 5

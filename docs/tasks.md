@@ -34,11 +34,13 @@ Set each check's `stage` to its phase.
 
 | Phase | `stage` |
 |---|---|
-| 1. Hardware | `hardware`. The default checks are in this phase too. |
+| 1. Hardware provisioning | `hardware`. The default checks are in this phase too. |
 | 2. Software env | `env_setup` |
-| 3. Build | `artifact_build` |
+| 3. Artifact build | `artifact_build` |
 
 Write `{repo}` for the repo's folder on the host. cc-bench replaces it with the path the system reports, or with `~/<name>` in `cc-bench validate`.
+
+cc-bench runs the checks over SSH in an interactive login shell. Commands find what `~/.profile` and `~/.bashrc` put on the PATH.
 
 Write the hardware the task allows as `hardware` checks, such as a GPU's compute capability or the OS release.
 
